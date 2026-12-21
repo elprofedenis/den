@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja Personal</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1d2330;--mu:#6b7280;--bd:#e3e6ea;--ac:#f5a800;--ok:#16a34a;--ko:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e2229;--tx:#e8eaee;--mu:#9aa1ad;--bd:#2d333c}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:20px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:22px}h2{font-size:14px;color:var(--mu);margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--ac);color:#111;padding:14px 18px;border-radius:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.big{font-size:24px;font-weight:700;margin:4px 0}.mu{color:var(--mu);font-size:12px}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button.p{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left}
+th{color:var(--mu);font-size:12px}td.r,th.r{text-align:right}.in{color:var(--ok)}.eg{color:var(--ko)}
+#st{font-size:13px;padding:4px 10px;border-radius:20px;background:#fff8;color:#111}
+th[data-s]{cursor:pointer;user-select:none;white-space:nowrap}th[data-s]:hover{color:var(--tx)}
+.x{border:0;background:none;color:var(--mu);padding:2px 6px}.sec{margin-bottom:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@font-face{font-family:'Druk Wide';src:url('Druk%20Wide%20Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+header{display:grid;grid-template-columns:1fr auto 1fr;color:#fff}
+header h1{font:700 clamp(17px,3.5vw,28px) 'Druk Wide','Arial Black',sans-serif;text-transform:uppercase;text-align:center}
+.hr{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+#st{font-size:11px;padding:2px 6px;background:none;color:#fff;opacity:.85;text-align:right}
+#st.err{background:#0009;opacity:1;border-radius:6px}
+#bAct{border:0;background:none;color:#fff;padding:4px;display:flex}
+#bAct.go svg{animation:giro 1s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
+@media(max-width:600px){header{grid-template-columns:1fr;gap:4px}header>span{display:none}.hr{justify-content:center}}
+tr.ed td{padding:6px 3px;vertical-align:top;background:#f5a80022}
+tr.ed input,tr.ed select{width:100%;min-width:90px;font-size:13px;padding:4px 5px;margin-bottom:3px}
+</style></head><body>
+<header><span></span><h1>Caja Personal</h1><div class="hr"><span id="st">Conectando…</span><button id="bAct" title="Actualizar" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button></div></header>
+
+<div class="grid" id="tot"></div>
+<div class="grid" id="accs"></div>
+
+<div class="card sec"><h2>Nuevo movimiento</h2>
+<form id="f">
+<label>Fecha<input type="date" id="fFe" required></label>
+<label>Tipo<select id="fTi"><option>Egreso</option><option>Ingreso</option><option>Reintegro</option><option>Transferencia</option></select></label>
+<label>Cuenta<select id="fCu"></select></label>
+<label id="lDe" style="display:none">Cuenta destino<select id="fDe"></select></label>
+<label>Monto<input type="number" step="0.01" min="0" id="fMo" required></label>
+<label id="lMd" style="display:none">Monto que llega<input type="number" step="0.01" min="0" id="fMd"></label>
+<label style="grid-column:span 2">Descripción<input id="fDs" list="dlDs" autocomplete="off" required placeholder="Alquiler, Expensas, Sueldo..."></label>
+<label>Responsable / lugar<input id="fRs" list="dlRs" autocomplete="off" placeholder="Cliente, persona o lugar"></label>
+<div class="row"><button class="p" id="fOk">Agregar</button></div>
+<datalist id="dlDs"></datalist><datalist id="dlRs"></datalist>
+</form></div>
+
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px">
+<h2 style="margin:0">Movimientos</h2>
+<div class="row"><input type="search" id="qTx" placeholder="Buscar..." autocomplete="off" style="width:150px;padding:5px 8px 5px 28px;font-size:13px;background:var(--card) url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238a919c%22 stroke-width=%222.2%22 stroke-linecap=%22round%22><circle cx=%2210.5%22 cy=%2210.5%22 r=%226.5%22/><path d=%22M15.5 15.5L21 21%22/></svg>') no-repeat 9px center">
+<select id="qCu"></select>
+<input type="month" id="qMe" title="Ver un mes completo" style="padding:5px 6px;font-size:13px">
+<label style="flex-direction:row;align-items:center;gap:4px">Desde<input type="date" id="qDe" style="padding:5px 6px;font-size:13px"></label>
+<label style="flex-direction:row;align-items:center;gap:4px">Hasta<input type="date" id="qHa" style="padding:5px 6px;font-size:13px"></label>
+<button id="qLimpiar" style="font-size:13px;padding:5px 8px">Limpiar</button></div></div>
+<div id="resm" class="mu" style="margin-bottom:8px"></div>
+<div style="overflow-x:auto"><table><thead><tr><th data-s="f">Fecha</th><th data-s="d">Descripción</th><th data-s="r">Responsable</th><th data-s="c">Cuenta</th><th data-s="t">Tipo</th><th class="r" data-s="a">Monto</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(n,m)=>(m==='USD'?'US$ ':'$ ')+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const DEF={cuentas:[{n:'Santander ARS',m:'ARS',i:0},{n:'Santander USD',m:'USD',i:0},{n:'Mercado Pago ARS',m:'ARS',i:0},{n:'Mercado Pago USD',m:'USD',i:0},{n:'Personal Pay ARS',m:'ARS',i:0}],mov:[],tc:1200};
+let S;try{S=JSON.parse(localStorage.getItem('caja-online'))||DEF}catch(e){S=DEF}
+const ord=()=>S.mov.sort((a,b)=>a.f.localeCompare(b.f));
+const cur=n=>(S.cuentas.find(c=>c.n===n)||{}).m;
+const bal=c=>S.mov.reduce((s,x)=>{
+  if(x.c===c.n)s+=(x.t==='Ingreso'||x.t==='Reintegro')?x.a:-x.a;
+  if(x.t==='Transferencia'&&x.dc===c.n)s+=x.da||x.a;return s},c.i);
+
+/* ---- Google Sheet ---- */
+const API='https://script.google.com/macros/s/AKfycbwNSA4xps7nzFtj___eoXDJenvnoclR9-GOG2TFU4aVAHZVzxUS7edFifU8TWus4WKXhA/exec'; // termina en /exec
+let CLAVE=decodeURIComponent(location.hash.slice(1));
+try{if(CLAVE)localStorage.setItem('caja-clave',CLAVE);else CLAVE=localStorage.getItem('caja-clave')||''}catch(e){}
+if(!CLAVE){CLAVE=prompt('Clave de tu caja')||'';try{localStorage.setItem('caja-clave',CLAVE)}catch(e){}}
+
+/* cambios pendientes: si no hay internet quedan acá y se reenvían */
+let Q;try{Q=JSON.parse(localStorage.getItem('caja-pend'))||[]}catch(e){Q=[]}
+const guardar=()=>{try{localStorage.setItem('caja-online',JSON.stringify(S));localStorage.setItem('caja-pend',JSON.stringify(Q))}catch(e){}};
+const st=(t,ok)=>{const e=$('#st');e.textContent=t;e.className=ok?'':'err'};
+let busy=false;
+async function sync(){
+  if(busy)return;busy=true;$('#bAct').classList.add('go');
+  try{
+    let data;
+    do{
+      const cambio=Q[0];
+      const res=await fetch(API,{method:'POST',body:JSON.stringify({clave:CLAVE,cambio})});
+      data=await res.json();
+      if(data.error)throw new Error(data.error);
+      if(cambio){Q.shift();guardar()}
+    }while(Q.length);
+    S=data;ord();guardar();fillSel();draw();
+    st('✓ Sincronizado '+new Date().toLocaleTimeString('es-AR'),1);
+  }catch(e){
+    if(e.message==='Clave incorrecta'){try{localStorage.removeItem('caja-clave')}catch(x){}}
+    st(e.message==='Clave incorrecta'?'Clave incorrecta: revisá el link y recargá':'Sin conexión'+(Q.length?' ('+Q.length+' pendientes)':''),0);
+  }
+  busy=false;$('#bAct').classList.remove('go');
+}
+function save(cambio){ord();Q.push(cambio);guardar();sync()}
+$('#bAct').onclick=()=>{sync();dolar()};
+addEventListener('online',sync);
+addEventListener('hashchange',()=>location.reload());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();dolar()}});
+
+/* ---- dólar oficial (DolarApi) ---- */
+let D;try{D=JSON.parse(localStorage.getItem('caja-dolar2'));localStorage.removeItem('caja-dolar')}catch(e){}
+async function dolar(){
+  try{
+    const j=await (await fetch('https://dolarapi.com/v1/dolares/oficial',{cache:'no-store'})).json();
+    if(!(+j.compra>0&&+j.venta>0))return;
+    D={c:+j.compra,v:+j.venta,de:'oficial',t:Date.parse(j.fechaActualizacion)||Date.now()};
+    try{localStorage.setItem('caja-dolar2',JSON.stringify(D))}catch(e){}
+    draw();
+  }catch(e){}
+}
+setInterval(dolar,600000);
+
+/* ---- UI ---- */
+function fillSel(){
+  const o=S.cuentas.map(c=>`<option>${esc(c.n)}</option>`).join('');
+  const keep=[$('#fCu').value,$('#fDe').value,$('#qCu').value];
+  $('#fCu').innerHTML=o;$('#fDe').innerHTML=o;$('#qCu').innerHTML='<option value="">Todas las cuentas</option>'+o;
+  [$('#fCu'),$('#fDe'),$('#qCu')].forEach((e,i)=>{if(keep[i])e.value=keep[i]});
+}
+function sug(){
+  const u=k=>{const m=new Map();S.mov.forEach(x=>{const v=(x[k]||'').trim();if(v){const q=v.toLowerCase();m.set(q,(m.get(q)||{v,n:0}));m.get(q).n++}});
+    return [...m.values()].sort((a,b)=>b.n-a.n||a.v.localeCompare(b.v,'es')).map(o=>`<option value="${esc(o.v)}">`).join('')};
+  $('#dlDs').innerHTML=u('d');$('#dlRs').innerHTML=u('r');
+}
+const TINT=n=>{n=n.toLowerCase();
+  if(n.includes('santander'))return '190,100,95';
+  if(n.includes('mercado'))return '105,165,195';
+  if(n.includes('personal'))return '150,125,185';
+  return null};
+function draw(){
+  sug();
+  const tot={ARS:0,USD:0};S.cuentas.forEach(c=>tot[c.m]+=bal(c));
+  const nota=D?`Dólar ${D.de} · ${new Date(D.t).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'Buscando cotización…';
+  const card=(t,v,extra='')=>`<div class="card"><div class="mu">${t}</div><div class="big">${v}</div><div class="mu">${extra}</div></div>`;
+  $('#tot').innerHTML=card('TOTAL EN PESOS',fmt(tot.ARS,'ARS'))+card('TOTAL EN DÓLARES',fmt(tot.USD,'USD'))
+    +card('TODO JUNTO EN PESOS',D?fmt(tot.ARS+tot.USD*D.c,'ARS'):'—',D?`${nota} · compra ${fmt(D.c,'ARS')}`:nota)
+    +card('TODO JUNTO EN DÓLARES',D?fmt(tot.USD+tot.ARS/D.v,'USD'):'—',D?`${nota} · venta ${fmt(D.v,'ARS')}`:nota);
+  $('#accs').innerHTML=S.cuentas.map((c,k)=>{
+    const b=bal(c),t=tot[c.m],p=t?Math.max(0,b/t*100):0;
+    const tn=TINT(c.n),sty=tn?` style="background:linear-gradient(rgba(${tn},.15),rgba(${tn},.15)),var(--card);border-left:4px solid rgba(${tn},.6)"`:'',bs=tn?` style="width:${p}%;background:rgba(${tn},.75)"`:` style="width:${p}%"`;
+    return `<div class="card"${sty}><div class="mu">${esc(c.n)}</div><div class="big">${fmt(b,c.m)}</div>
+    <div class="mu">${p.toFixed(0)}% de tus ${c.m} · <a href="#" data-k="${k}">saldo inicial</a></div><div class="bar"><i${bs}></i></div></div>`}).join('');
+  document.querySelectorAll('[data-k]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=S.cuentas[a.dataset.k];
+    const v=prompt('Saldo inicial de '+c.n+' (solo números, ej: 15000.50)',c.i);if(v!==null&&!isNaN(parseFloat(v))){c.i=parseFloat(v);draw();save({op:'saldo',n:c.n,i:c.i})}});
+  list();
+}
+let SORT={k:'f',dir:1};
+function list(){
+  const cu=$('#qCu').value,de=$('#qDe').value,ha=$('#qHa').value,me=$('#qMe').value;
+  const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const words=nz($('#qTx').value).split(/\s+/).filter(Boolean);
+  const L=S.mov.filter(x=>{
+    if(cu&&x.c!==cu&&x.dc!==cu)return false;
+    if(me&&!x.f.startsWith(me))return false;
+    if(de&&x.f<de)return false;
+    if(ha&&x.f>ha)return false;
+    if(words.length){const h=nz([x.d,x.r,x.c,x.dc,x.t,x.a,x.f.split('-').reverse().join('/')].join(' '));
+      if(!words.every(w=>h.includes(w)))return false}
+    return true});
+  const k=SORT.k,dir=SORT.dir;
+  L.sort((a,b)=>{let c=k==='a'?a.a-b.a:String(a[k]||'').localeCompare(String(b[k]||''),'es',{sensitivity:'base',numeric:true});
+    return (c||a.f.localeCompare(b.f))*dir});
+  document.querySelectorAll('th[data-s]').forEach(t=>{const b=t.textContent.replace(/ [▲▼]$/,'');t.textContent=t.dataset.s===k?b+(dir>0?' ▲':' ▼'):b});
+  const r={ARS:[0,0,0],USD:[0,0,0]};L.forEach(x=>{const m=cur(x.c);if(x.t==='Ingreso')r[m][0]+=x.a;if(x.t==='Egreso')r[m][1]+=x.a;if(x.t==='Reintegro'){r[m][1]-=x.a;r[m][2]+=x.a}});
+  $('#resm').innerHTML=['ARS','USD'].map(m=>`${m}: <span class="in">ingresos ${fmt(r[m][0],m)}</span> · <span class="eg">egresos ${fmt(r[m][1],m)}</span>${r[m][2]?` <span class="mu">(netos de reintegros ${fmt(r[m][2],m)})</span>`:''}`).join(' &nbsp;|&nbsp; ');
+  const abierta=$('#tb tr.ed'),foco=document.activeElement;
+  $('#tb').innerHTML=L.map(x=>{const m=cur(x.c),cl=(x.t==='Ingreso'||x.t==='Reintegro')?'in':x.t==='Egreso'?'eg':'';
+    const dest=x.t==='Transferencia'?` → ${esc(x.dc)}`:'';
+    return `<tr data-id="${x.id}"><td>${esc(x.f.split('-').reverse().join('/'))}</td><td>${esc(x.d)}</td><td>${esc(x.r||'')}</td><td>${esc(x.c)}${dest}</td><td>${x.t}</td><td class="r ${cl}">${fmt(x.a,m)}</td><td style="white-space:nowrap"><button class="x" data-e="${x.id}" title="Editar">✎</button><button class="x" data-d="${x.id}" title="Borrar">✕</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mu">Sin movimientos todavía</td></tr>';
+  if(abierta){const f=$(`#tb tr[data-id="${EID}"]`);if(f){f.replaceWith(abierta);if(abierta.contains(foco))foco.focus()}else EID=null}
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(b.dataset.e));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar este movimiento?')){S.mov=S.mov.filter(x=>x.id!==b.dataset.d);draw();save({op:'borrar',id:b.dataset.d})}});
+}
+function tr(){
+  const t=$('#fTi').value==='Transferencia';
+  $('#lDe').style.display=t?'':'none';
+  $('#lMd').style.display=t&&cur($('#fCu').value)!==cur($('#fDe').value)?'':'none';
+}
+['#fTi','#fCu','#fDe'].forEach(s=>$(s).onchange=tr);
+$('#qCu').onchange=list;
+$('#qMe').onchange=()=>{if($('#qMe').value){$('#qDe').value='';$('#qHa').value=''}list()};
+$('#qDe').onchange=$('#qHa').onchange=()=>{if($('#qDe').value||$('#qHa').value)$('#qMe').value='';list()};
+$('#qTx').oninput=list;
+document.querySelectorAll('th[data-s]').forEach(t=>t.onclick=()=>{const k=t.dataset.s;SORT=SORT.k===k?{k,dir:-SORT.dir}:{k,dir:1};list()});
+$('#qLimpiar').onclick=()=>{$('#qCu').value='';$('#qDe').value='';$('#qHa').value='';$('#qMe').value='';$('#qTx').value='';list()};
+let EID=null;
+function edit(id){
+  if(EID){EID=null;$('#tb tr.ed')?.remove();list()}
+  const x=S.mov.find(m=>m.id===id),fila=$(`#tb tr[data-id="${id}"]`);if(!x||!fila)return;EID=id;
+  const ops=(l,v)=>l.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+  const ctas=S.cuentas.map(c=>c.n);
+  fila.className='ed';
+  fila.innerHTML=`<td><input type="date" name="f" value="${esc(x.f)}"></td>
+  <td><input name="d" list="dlDs" value="${esc(x.d)}"></td>
+  <td><input name="r" list="dlRs" value="${esc(x.r||'')}"></td>
+  <td><select name="c">${ops(ctas,x.c)}</select><select name="dc" title="Cuenta destino">${ops(ctas,x.dc)}</select></td>
+  <td><select name="t">${ops(['Egreso','Ingreso','Reintegro','Transferencia'],x.t)}</select></td>
+  <td><input type="number" step="0.01" min="0" name="a" value="${x.a}"><input type="number" step="0.01" min="0" name="da" value="${x.da||''}" placeholder="Llega"></td>
+  <td style="white-space:nowrap"><button class="x" data-ok title="Guardar">✔</button><button class="x" data-no title="Cancelar">✕</button></td>`;
+  const q=n=>fila.querySelector(`[name=${n}]`);
+  const ver=()=>{const t=q('t').value==='Transferencia';q('dc').style.display=t?'':'none';q('da').style.display=t&&cur(q('c').value)!==cur(q('dc').value)?'':'none'};
+  const cerrar=()=>{EID=null;fila.remove();list()};
+  const ok=()=>{
+    const n={id,f:q('f').value,d:q('d').value.trim(),r:q('r').value.trim(),c:q('c').value,t:q('t').value,a:+q('a').value,dc:'',da:0};
+    if(!n.f||!n.d||q('a').value===''||n.a<0)return alert('Completá fecha, descripción y monto');
+    if(n.t==='Transferencia'){
+      n.dc=q('dc').value;if(n.dc===n.c)return alert('Elegí cuentas distintas');
+      if(cur(n.c)!==cur(n.dc)){n.da=+q('da').value;if(!n.da)return alert('Indicá el monto que llega')}
+    }
+    EID=null;fila.remove();S.mov=S.mov.map(m=>m.id===id?n:m);ord();draw();save({op:'mov',x:n});
+  };
+  fila.onchange=ver;ver();
+  fila.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();ok()}if(e.key==='Escape')cerrar()};
+  fila.querySelector('[data-ok]').onclick=ok;fila.querySelector('[data-no]').onclick=cerrar;
+  q('d').focus({preventScroll:true});
+}
+function limpiar(){$('#fMo').value='';$('#fMd').value='';$('#fDs').value='';$('#fRs').value='';tr()}
+$('#f').onsubmit=e=>{
+  e.preventDefault();
+  const t=$('#fTi').value,x={id:crypto.randomUUID(),f:$('#fFe').value,d:$('#fDs').value.trim(),r:$('#fRs').value.trim(),c:$('#fCu').value,t,a:+$('#fMo').value,dc:'',da:0};
+  if(t==='Transferencia'){
+    x.dc=$('#fDe').value;if(x.dc===x.c)return alert('Elegí cuentas distintas');
+    if(cur(x.c)!==cur(x.dc)){x.da=+$('#fMd').value;if(!x.da)return alert('Indicá el monto que llega a la cuenta destino')}
+  }
+  S.mov.push(x);
+  ord();draw();save({op:'mov',x});limpiar();$('#fDs').focus();
+};
+$('#fFe').value=new Date().toLocaleDateString('sv-SE');
+fillSel();tr();draw();sync();dolar();
+</script></body></html>
